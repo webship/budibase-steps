@@ -240,7 +240,7 @@ Then(/^the side bar should( not)? offer "([^"]*)"$/, async function (not, entry)
   if (!/\/builder\/workspace\//.test(page.url())) await h.goHome(page, this);
   const bar = page.locator('[role="tooltip"]').first();
   const shown = async () => bar.getByText(entry, { exact: true }).first().isVisible().catch(() => false);
-  const ok = await h.until(async () => (await shown()) === !not, not ? 2000 : h.WAIT.element);
+  const ok = await h.until(async () => (await shown()) === !not, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) {
     throw h.failure(page, `The side bar ${not ? 'offers' : 'does not offer'} "${entry}".`, { hint: not ? 'Only an Admin of the organisation may invite people.' : 'Open the workspace home in a browser and read its side bar.' });
   }
@@ -290,7 +290,7 @@ When(/^(I |we )*open the settings$/, async function (pronounCase) {
 Then(/^the settings should( not)? offer "([^"]*)"$/, async function (not, entry) {
   const dialog = await openSettings(this);
   const shown = async () => dialog.getByText(entry, { exact: true }).first().isVisible().catch(() => false);
-  const ok = await h.until(async () => (await shown()) === !not, not ? 2000 : h.WAIT.element);
+  const ok = await h.until(async () => (await shown()) === !not, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) {
     throw h.failure(this.page, `The settings ${not ? 'offer' : 'do not offer'} "${entry}".`, { hint: not ? 'Only an Admin of the organisation sees its people, its email and its sign-in settings.' : 'Open the settings in a browser and read their sections.' });
   }

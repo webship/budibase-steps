@@ -103,6 +103,14 @@ module.exports = {
         creator: account('creator', 'creator@example.com'),
         appuser: account('appuser', 'appuser@example.com'),
       },
+      // The wait lengths of webship-js's waitBudget(), in milliseconds, which every wait of the pack's steps takes:
+      // lookup (a "not" check, a settle), step (something the page shows) and page (a page that loads, an answer of
+      // the site's API). WEBSHIP_WAIT_LOOKUP, WEBSHIP_WAIT_STEP and WEBSHIP_WAIT_PAGE change them.
+      timeouts: {
+        lookup: 5000,
+        step: 10000,
+        page: 30000,
+      },
       minWaitTime: {
         page: 3000,
         before_scenario: 0,

@@ -130,9 +130,14 @@ worldParameters: {
     creator: { email: 'creator@example.com', password: process.env.CMS_CREATOR_PASSWORD || 'dD.123123ddd' },
     appuser: { email: 'appuser@example.com', password: process.env.CMS_APPUSER_PASSWORD || 'dD.123123ddd' },
   },
+  // How long the steps wait, in ms (webship-js's waitBudget): `step` for something the page shows, `page` for a page
+  // or an answer of the site's API, `lookup` for a "not" check. WEBSHIP_WAIT_<KIND> changes one.
+  timeouts: { lookup: 5000, step: 10000, page: 30000 },
   // … webship-js's own parameters (minWaitTime, screenshot …)
 },
 ```
+
+The pack needs webship-js 2.0.23 or later: its waits are webship-js's `waitBudget`, `readUntil` and `smartSettle`.
 
 This repository's own [`cucumber.js`](cucumber.js) is a whole example.
 

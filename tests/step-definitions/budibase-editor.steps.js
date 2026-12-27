@@ -145,7 +145,7 @@ Then(/^the screen should( not)? have the component "([^"]*)"$/, async function (
   const page = this.page;
   await editor(this);
   const node = page.getByRole('listitem').getByText(name, { exact: true }).first();
-  const ok = await h.until(async () => (await node.isVisible().catch(() => false)) === !not, not ? 2000 : h.WAIT.element);
+  const ok = await h.until(async () => (await node.isVisible().catch(() => false)) === !not, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) {
     throw h.failure(page, not ? `The screen has the component "${name}".` : `The screen has no component "${name}".`, { hint: 'The tree of the editor names the components; a new one is named after its kind ("New Button").' });
   }
@@ -278,7 +278,7 @@ Then(/^the preview should( not)? show "([^"]*)"$/, async function (not, text) {
   const frame = await editor(this);
   let got = '';
   const ok = await h.until(async () => {
-    got = h.fold(await frame.locator('body').innerText({ timeout: 1000 }).catch(() => ''));
+    got = h.fold(await frame.locator('body').innerText({ timeout: h.WAIT.lookup }).catch(() => ''));
     return h.holds(got, text) === !not;
   }, not ? h.WAIT.element : h.WAIT.page);
   if (!ok) throw h.failure(this.page, `The preview ${not ? 'shows' : 'does not show'} "${text}"; it shows "${got.slice(0, 200)}".`, { hint: 'The preview is the frame in the middle of the editor; it redraws after each save.' });
@@ -337,7 +337,7 @@ Then(/^the app should( not)? have the screen "([^"]*)"$/, async function (not, r
   const ok = await h.until(async () => {
     routes = (await panel.innerText().catch(() => '')).split('\n').map(h.fold).filter((r) => r.startsWith('/'));
     return routes.some((r) => r === route) === !not;
-  }, not ? 2000 : h.WAIT.element);
+  }, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) throw h.failure(page, `The app ${not ? 'has' : 'has no'} screen "${route}"; its screens are ${routes.map((r) => `"${r}"`).join(', ') || 'none'}.`, { hint: 'The "Screens" panel of the editor lists the addresses of the screens.' });
 });
 

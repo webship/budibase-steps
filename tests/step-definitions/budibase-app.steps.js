@@ -11,7 +11,7 @@ const h = require('./budibase-helpers');
 /** The page must be a published app. */
 async function inApp(world) {
   // After a sign-in the site sends the browser back to the app it came from: wait for it.
-  if (!(await h.until(() => /\/app\//.test(world.page.url()), /\/(auth|builder)\//.test(world.page.url()) ? h.WAIT.page : 1000))) {
+  if (!(await h.until(() => /\/app\//.test(world.page.url()), /\/(auth|builder)\//.test(world.page.url()) ? h.WAIT.page : h.WAIT.lookup))) {
     throw h.failure(world.page, 'The page is not a published app.', { hint: 'Open it first ("Given I am using the app "Orders"").' });
   }
 }
@@ -144,7 +144,7 @@ When(/^(I |we )*press the app button "([^"]*)"$/, async function (pronounCase, t
 Then(/^the app should( not)? show the notification "([^"]*)"$/, async function (not, text) {
   const page = this.page;
   const seen = async () => (await h.notes(page)).some((n) => h.same(n, text));
-  const ok = await h.until(async () => (await seen()) === !not, not ? 2000 : h.WAIT.element);
+  const ok = await h.until(async () => (await seen()) === !not, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) {
     const said = (await h.notes(page)).map((n) => `"${n}"`).join(', ') || 'none';
     throw h.failure(page, `The app ${not ? 'showed' : 'did not show'} the notification "${text}"; it showed ${said}.`, { hint: 'A notification is an action of a button ("Show Notification"); its text may hold a binding.' });
@@ -169,7 +169,7 @@ Then(/^the app should( not)? show the text "([^"]*)"$/, async function (not, tex
   const ok = await h.until(async () => {
     got = await h.pageText(this.page);
     return h.holds(got, text) === !not;
-  }, not ? 2000 : h.WAIT.element);
+  }, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) throw h.failure(this.page, `The app ${not ? 'shows' : 'does not show'} the text "${text}".`, { hint: 'A text with a binding shows its value a moment after the page has drawn.' });
 });
 
@@ -302,7 +302,7 @@ Then(/^the app table should( not)? show a row with "([^"]*)"$/, async function (
   const ok = await h.until(async () => {
     rows = (await tableRows(this.page)) || [];
     return rows.some((r) => r.some((c) => h.same(c, text))) === !not;
-  }, not ? 2000 : h.WAIT.element);
+  }, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) throw h.failure(this.page, `The app table ${not ? 'shows a' : 'shows no'} row with "${text}"; its rows are ${rows.map((r) => `[${r.join(' | ')}]`).join(', ') || 'none'}.`, { hint: 'A cell is matched as a whole, letter case ignored.' });
 });
 
@@ -422,7 +422,7 @@ Then(/^the app navigation should( not)? offer "([^"]*)"$/, async function (not, 
   const ok = await h.until(async () => {
     links = await navLinks(this.page);
     return links.some((l) => h.same(l, name)) === !not;
-  }, not ? 2000 : h.WAIT.element);
+  }, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) throw h.failure(this.page, `The app's navigation ${not ? 'offers' : 'does not offer'} "${name}"; it offers ${links.map((l) => `"${l}"`).join(', ') || 'nothing'}.`, { hint: 'The test app\'s "Manage" is for its Admin role: a Creator and an Admin see it, an App user does not.' });
 });
 
@@ -508,7 +508,7 @@ Then(/^the apps portal should( not)? list "([^"]*)"$/, async function (not, name
   const ok = await h.until(async () => {
     got = await titles();
     return got.some((t) => h.same(t, name)) === !not;
-  }, not ? 2000 : h.WAIT.element);
+  }, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) throw h.failure(page, `The apps portal ${not ? 'lists' : 'does not list'} "${name}"; it lists ${got.map((t) => `"${t}"`).join(', ') || 'nothing'}.`, { hint: 'The portal lists the published, live apps of the workspaces the account has a role in.' });
 });
 
