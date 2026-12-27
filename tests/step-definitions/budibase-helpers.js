@@ -23,9 +23,17 @@ const webship = require('webship-js/tests/step-definitions/webship');
 // The scenario that runs now: a failure's whole text is masked.
 let current = null;
 
-// The budgets of the waits (milliseconds): each is a ceiling, not a pause.
-// The step timeout is webship-js's (45 s): a step's waits stay well within it.
-const WAIT = { element: 10000, request: 20000, page: 30000 };
+// The budgets of the waits (milliseconds): each is a ceiling, not a pause, and each is webship-js's configured length
+// (waitBudget: WEBSHIP_WAIT_<KIND>, then worldParameters.timeouts.<kind> of cucumber.js), read for the scenario that
+// runs now, and kept within webship-js's step timeout (45 s). `lookup`: something that is on the page or soon gone
+// (a "not" check, a settle, a toast's close button); `element`: something the page shows (the step length);
+// `request`: an answer of the site's API, and `page`: a page that loads (the page length).
+const WAIT = {
+  get lookup() { return webship.waitBudget(current, 'lookup'); },
+  get element() { return webship.waitBudget(current, 'step'); },
+  get request() { return webship.waitBudget(current, 'page'); },
+  get page() { return webship.waitBudget(current, 'page'); },
+};
 
 // The sessions of the accounts, by handle, for the run: an account goes through the login form once, and its
 // session's cookies are put back after that. The site keeps three sessions per account at most.
@@ -96,15 +104,12 @@ function resolveUser(world, handle) {
   return user;
 }
 
-/** Wait until fn() gives a truthy value (polled every 100 ms within the budget); returns the last value. */
+/**
+ * Wait until fn() gives a truthy value within the budget; returns that value, else the last value read. The reading
+ * is webship-js's readUntil (its eventually, bounded by the step's time limit); a read that throws counts as "not yet".
+ */
 async function until(fn, budget = WAIT.element) {
-  const end = Date.now() + budget;
-  let value;
-  for (;;) {
-    try { value = await fn(); } catch (e) { value = undefined; }
-    if (value || Date.now() > end) return value;
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  return webship.readUntil(current, fn, Boolean, budget);
 }
 
 /** A text with its white space folded. */
@@ -130,7 +135,7 @@ function exactly(text) {
 /** The text an element shows, or '' at once when the page has none (a locator's innerText would wait for it). */
 async function textOf(locator) {
   if (!(await locator.count().catch(() => 0))) return '';
-  return locator.first().innerText({ timeout: 1000 }).catch(() => '');
+  return locator.first().innerText({ timeout: WAIT.lookup }).catch(() => '');
 }
 
 /** The text the page shows (document.body.innerText), white space folded. */
@@ -141,7 +146,7 @@ async function pageText(page) {
 /** Wait until the page has loaded and its requests have come back (webship-js's settle). */
 async function settle(page, budget = WAIT.page) {
   await page.waitForLoadState('load', { timeout: budget }).catch(() => {});
-  await webship.smartSettle(page, Math.min(budget, 5000)).catch(() => {});
+  await webship.smartSettle(page, Math.min(budget, WAIT.lookup));
 }
 
 /** Open an address of the site and wait until its page has settled; returns the response. */
@@ -237,7 +242,7 @@ async function toasts(page) {
 async function closeToasts(page) {
   const close = page.locator('.spectrum-Toast [aria-label="x"], .notifications [aria-label="x"]');
   for (let i = 0; i < 5 && (await close.count().catch(() => 0)); i += 1) {
-    await close.first().click({ timeout: 2000 }).catch(() => {});
+    await close.first().click({ timeout: WAIT.lookup }).catch(() => {});
   }
 }
 

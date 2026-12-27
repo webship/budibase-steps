@@ -44,7 +44,7 @@ async function rows(world) {
  */
 Then(/^the workspace home should( not)? list the app "([^"]*)"$/, async function (not, name) {
   const listed = async () => (await rows(this)).some((r) => h.same(r.name, name) && h.same(r.type, 'App'));
-  const ok = await h.until(async () => (await listed()) === !not, not ? 2000 : h.WAIT.element);
+  const ok = await h.until(async () => (await listed()) === !not, not ? h.WAIT.lookup : h.WAIT.element);
   if (!ok) {
     const apps = (await rows(this)).filter((r) => h.same(r.type, 'App')).map((r) => `"${r.name}"`).join(', ') || 'none';
     throw h.failure(this.page, `The workspace home ${not ? 'lists' : 'does not list'} the app "${name}"; it lists the apps ${apps}.`, { hint: 'The home lists the apps, tables and automations of the workspace; the build makes the app "Orders".' });
